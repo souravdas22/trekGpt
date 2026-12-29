@@ -6,8 +6,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
   StatusBar,
+
   Platform,
   Modal,
   TextInput,
@@ -20,8 +20,6 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
 import { normalize, normalizeFont } from '@theme/normalize';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface CategoryBreakdown {
   id: string;
@@ -40,7 +38,8 @@ export const BudgetScreen = ({ navigation }: BudgetScreenProps) => {
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   // State
-  const [totalBudget, setTotalBudget] = useState<number>(15000);
+  const [totalBudget, _setTotalBudget] = useState<number>(15000);
+
   const [breakdown, setBreakdown] = useState<CategoryBreakdown[]>([
     { id: '1', name: 'Travel', spent: 3200, allocated: 5000, icon: 'airplane' },
     { id: '2', name: 'Permits', spent: 1500, allocated: 1500, icon: 'card-text-outline' },

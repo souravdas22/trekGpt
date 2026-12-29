@@ -3,8 +3,9 @@
  * @format
  */
 import 'react-native-gesture-handler'; // Must be at the top
-import React, { useEffect } from 'react';
-import { StatusBar } from 'react-native';
+import React from 'react';
+
+import { StatusBar, StyleSheet } from 'react-native';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,48 +18,62 @@ import Toast, { BaseToast, ErrorToast } from 'react-native-toast-message';
 import { store, persistor } from '@store/index';
 import { RootNavigator } from '@navigation/index';
 import { colors } from '@theme/colors';
+import { mapService } from '@services/maps/map.service';
 
 const queryClient = new QueryClient();
+
+const styles = StyleSheet.create({
+  flexOne: {
+    flex: 1,
+  },
+  toastBase: {
+    borderLeftWidth: 0,
+    backgroundColor: colors.surface,
+  },
+  toastContent: {
+    paddingHorizontal: 15,
+  },
+  toastText1: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: colors.text,
+  },
+  toastText2: {
+    fontSize: 13,
+    color: colors.muted,
+  },
+});
 
 const toastConfig = {
   success: (props: any) => (
     <BaseToast
       {...props}
-      style={{ borderLeftWidth: 0, backgroundColor: colors.surface }}
-      contentContainerStyle={{ paddingHorizontal: 15 }}
-      text1Style={{
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: colors.text,
-      }}
-      text2Style={{
-        fontSize: 13,
-        color: colors.muted,
-      }}
+      style={styles.toastBase}
+      contentContainerStyle={styles.toastContent}
+      text1Style={styles.toastText1}
+      text2Style={styles.toastText2}
     />
   ),
   error: (props: any) => (
     <ErrorToast
       {...props}
-      style={{ borderLeftWidth: 0, backgroundColor: colors.surface }}
-      contentContainerStyle={{ paddingHorizontal: 15 }}
-      text1Style={{
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: colors.text,
-      }}
-      text2Style={{
-        fontSize: 13,
-        color: colors.muted,
-      }}
+      style={styles.toastBase}
+      contentContainerStyle={styles.toastContent}
+      text1Style={styles.toastText1}
+      text2Style={styles.toastText2}
     />
   ),
 };
 
 function App(): React.JSX.Element {
+  React.useEffect(() => {
+    mapService.requestLocationPermission().catch((err) => {
+      console.warn('Initial location permission check error:', err);
+    });
+  }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={styles.flexOne}>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <QueryClientProvider client={queryClient}>

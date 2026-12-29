@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { useAppTheme } from '@hooks/useAppTheme';
-import { ColorsType } from '@theme/colors';
 import React from 'react';
+
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '@screens/home/HomeScreen';
 import { ExploreScreen } from '@screens/explore/ExploreScreen';

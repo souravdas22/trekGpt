@@ -67,3 +67,6 @@ yarn-error.log
 
 # Firebase
 google-services.json
+
+# Local project scope
+/SCOPE_OF_WORK.md

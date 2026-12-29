@@ -3,9 +3,9 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
   TextInput,
+
   StatusBar,
   Platform,
   Image,
@@ -23,7 +23,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { toggleLikeTrek } from '../../store/slices/likedTreksSlice';
 import { useAppTheme } from '@hooks/useAppTheme';
-import { ColorsType, colors } from '@theme/colors';
+import { ColorsType } from '@theme/colors';
+
 import { normalize, normalizeFont } from '@theme/normalize';
 import LinearGradient from 'react-native-linear-gradient';
 import { trekService, TrekDocument } from '../../services/firebase/trek.service';
@@ -136,6 +137,11 @@ const TREK_COORDINATES: Record<string, { latitude: number; longitude: number }> 
   },
 };
 const getTrekCoordinate = (trek: any) => {
+  // Use dynamic coordinates from expedition details if available
+  if (trek.expeditionDetails?.routeCoordinates?.length > 0) {
+    return trek.expeditionDetails.routeCoordinates[0];
+  }
+
   const nameKey = trek.name ? trek.name.toLowerCase().trim() : '';
   if (TREK_COORDINATES[nameKey]) {
     return TREK_COORDINATES[nameKey];
@@ -303,10 +309,10 @@ export const ExploreScreen = () => {
         {isLoading ? (
           [1, 2, 3].map((key) => (
             <View key={key} style={[styles.featuredCard, { backgroundColor: colors.surface }]}>
-              <View style={{ flex: 1 }} />
-              <View style={{ padding: normalize(16), gap: normalize(8) }}>
-                <SkeletonItem style={{ width: '60%', height: normalize(20), backgroundColor: colors.outline, borderRadius: normalize(4) }} />
-                <SkeletonItem style={{ width: '40%', height: normalize(14), backgroundColor: colors.outline, borderRadius: normalize(4) }} />
+              <View style={styles.flexOne} />
+              <View style={styles.featuredSkeletonPadding}>
+                <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW60]} />
+                <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW40]} />
               </View>
             </View>
           ))
@@ -375,15 +381,16 @@ export const ExploreScreen = () => {
       <View style={styles.popularList}>
         {isLoading ? (
           [1, 2, 3].map((key) => (
-            <View key={key} style={[styles.popularCard, { borderColor: 'transparent' }]}>
+            <View key={key} style={[styles.popularCard, styles.borderTransparent]}>
               <SkeletonItem style={[styles.popularImage, { backgroundColor: colors.surface }]} />
-              <View style={[styles.popularInfo, { gap: normalize(8) }]}>
-                <SkeletonItem style={{ width: '80%', height: normalize(16), backgroundColor: colors.surface, borderRadius: normalize(4) }} />
-                <SkeletonItem style={{ width: '50%', height: normalize(12), backgroundColor: colors.surface, borderRadius: normalize(4) }} />
-                <SkeletonItem style={{ width: '30%', height: normalize(12), backgroundColor: colors.surface, borderRadius: normalize(4) }} />
+              <View style={[styles.popularInfo, styles.popularSkeletonPadding]}>
+                <SkeletonItem style={[{ backgroundColor: colors.surface }, styles.skeletonW80]} />
+                <SkeletonItem style={[{ backgroundColor: colors.surface }, styles.skeletonW50]} />
+                <SkeletonItem style={[{ backgroundColor: colors.surface }, styles.skeletonW30]} />
               </View>
             </View>
           ))
+
         ) : (
           popularTreks.map((trek) => (
           <TouchableOpacity 
@@ -586,7 +593,7 @@ export const ExploreScreen = () => {
             
             <View style={styles.filterHeader}>
               <Text style={styles.filterTitle}>Filters</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: normalize(16) }}>
+              <View style={styles.filterHeaderRight}>
                 <TouchableOpacity onPress={() => {
                   setFilterDifficulty([]);
                   setFilterDuration([]);
@@ -651,7 +658,7 @@ export const ExploreScreen = () => {
               </View>
 
               {/* Price Section */}
-              <View style={[styles.filterSection, { paddingBottom: normalize(20) }]}>
+              <View style={[styles.filterSection, styles.filterSectionPadding]}>
                 <Text style={styles.filterSectionTitle}>Price Range</Text>
                 <RangeSlider 
                   min={0}
@@ -664,15 +671,16 @@ export const ExploreScreen = () => {
                 />
               </View>
 
-              <View style={{ height: normalize(20) }} />
+              <View style={styles.filterSectionPadding} />
             </ScrollView>
             
             <View style={styles.filterFooter}>
               <TouchableOpacity style={styles.applyFilterBtn} activeOpacity={0.8} onPress={() => setIsFilterVisible(false)}>
-                <Icon name="check" size={20} color="#000" style={{ marginRight: 8 }} />
+                <Icon name="check" size={20} color="#000" style={styles.checkIconMargin} />
                 <Text style={styles.applyFilterText}>Apply Filters</Text>
               </TouchableOpacity>
             </View>
+
 
           </View>
         </View>
@@ -1188,5 +1196,55 @@ const getStyles = (colors: ColorsType) => StyleSheet.create({
     color: '#000',
     fontSize: normalizeFont(16),
     fontWeight: 'bold',
+  },
+  // Helper styles for no-inline-styles rule
+  flexOne: {
+    flex: 1,
+  },
+  featuredSkeletonPadding: {
+    padding: normalize(16),
+    gap: normalize(8),
+  },
+  skeletonW60: {
+    width: '60%',
+    height: normalize(20),
+    borderRadius: normalize(4),
+  },
+  skeletonW40: {
+    width: '40%',
+    height: normalize(14),
+    borderRadius: normalize(4),
+  },
+  borderTransparent: {
+    borderColor: 'transparent',
+  },
+  popularSkeletonPadding: {
+    gap: normalize(8),
+  },
+  skeletonW80: {
+    width: '80%',
+    height: normalize(16),
+    borderRadius: normalize(4),
+  },
+  skeletonW50: {
+    width: '50%',
+    height: normalize(12),
+    borderRadius: normalize(4),
+  },
+  skeletonW30: {
+    width: '30%',
+    height: normalize(12),
+    borderRadius: normalize(4),
+  },
+  filterHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(16),
+  },
+  filterSectionPadding: {
+    paddingBottom: normalize(20),
+  },
+  checkIconMargin: {
+    marginRight: 8,
   },
 });

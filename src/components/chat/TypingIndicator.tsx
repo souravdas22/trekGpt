@@ -40,7 +40,8 @@ export const TypingIndicator: React.FC = () => {
     startAnimation(dot1, 0);
     startAnimation(dot2, 200);
     startAnimation(dot3, 400);
-  }, []);
+  }, [dot1, dot2, dot3]);
+
 
   const animatedStyle1 = useAnimatedStyle(() => ({
     transform: [{ translateY: -dot1.value * 6 }],

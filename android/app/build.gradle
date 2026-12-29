@@ -80,6 +80,12 @@ android {
 
     namespace "com.trekgpt"
     defaultConfig {
+        def localEnv = new Properties()
+        def envFile = rootProject.file("../.env")
+        if (envFile.exists()) {
+            envFile.withInputStream { localEnv.load(it) }
+        }
+        manifestPlaceholders = [googleMapsApiKey: System.getenv("GOOGLE_MAPS_API_KEY") ?: localEnv.getProperty("GOOGLE_MAPS_API_KEY", "")]
         applicationId "com.trekgpt"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion

@@ -1,5 +1,5 @@
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import auth, { 
+import {
   GoogleAuthProvider, 
   signInWithCredential, 
   getAuth,
@@ -10,8 +10,8 @@ import auth, {
   sendPasswordResetEmail
 } from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { firebaseAuth } from './firebase';
 import env from '@config/env';
+
 
 export const getAuthErrorMessage = (error: any): string => {
   const code = error?.code || '';
@@ -71,9 +71,11 @@ export const logout = async (): Promise<void> => {
     // Attempt to sign out of Google to clear the saved account selection
     try {
       await GoogleSignin.signOut();
-    } catch (e) {
+    } catch {
       // Ignore errors (e.g., if user signed in with email instead of Google)
     }
+
+
 
     if (getAuth().currentUser) {
       await signOut(getAuth());

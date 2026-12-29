@@ -23,7 +23,8 @@ import { ColorsType } from '@theme/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import { normalize, normalizeFont } from '@theme/normalize';
 import Svg, { Circle } from 'react-native-svg';
-import { trekService, TrekDocument } from '../../services/firebase/trek.service';
+import { trekService } from '../../services/firebase/trek.service';
+
 import { weatherService } from '../../services/weather/weather.service';
 import { mapService } from '../../services/maps/map.service';
 import { getAuth } from '@react-native-firebase/auth';
@@ -51,6 +52,22 @@ const getWeatherIconName = (code: string) => {
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 
+const progressRingStyles = StyleSheet.create({
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  overlay: {
+    position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  text: {
+    fontSize: normalizeFont(12),
+    fontWeight: '700',
+  },
+});
+
 type CircularProgressProps = {
   progress: number;
   size?: number;
@@ -66,7 +83,7 @@ const CircularProgress = ({ progress, size = 46, strokeWidth = 3, color }: Circu
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
   return (
-    <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+    <View style={[{ width: size, height: size }, progressRingStyles.container]}>
       <Svg width={size} height={size}>
         <Circle
           stroke="rgba(255,255,255,0.15)"
@@ -89,12 +106,13 @@ const CircularProgress = ({ progress, size = 46, strokeWidth = 3, color }: Circu
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <View style={{ position: 'absolute', justifyContent: 'center', alignItems: 'center' }}>
-        <Text style={{ color: themeColors.text, fontSize: normalizeFont(12), fontWeight: '700' }}>{progress}%</Text>
+      <View style={progressRingStyles.overlay}>
+        <Text style={[{ color: themeColors.text }, progressRingStyles.text]}>{progress}%</Text>
       </View>
     </View>
   );
 };
+
 
 const SkeletonItem = ({ style }: { style: any }) => {
   const pulseAnim = React.useRef(new Animated.Value(0.5)).current;
@@ -174,7 +192,7 @@ export const HomeScreen = () => {
     try {
       const dbTreks = await trekService.getAllTreks(true);
       
-      const picks = dbTreks.filter(t => t.isFeatured).slice(0, 4).map((t, i) => ({
+      const picks = dbTreks.filter(t => t.isFeatured).slice(0, 4).map((t, _i) => ({
         id: t.id,
         name: t.name || 'Unknown',
         location: t.location || 'Unknown',
@@ -229,9 +247,10 @@ export const HomeScreen = () => {
             const loc = await mapService.getCurrentLocation();
             lat = loc.latitude;
             lon = loc.longitude;
-          } catch (e) {
+          } catch {
             // keep defaults
           }
+
         }
         const weather = await weatherService.getWeatherForLocation(lat, lon);
         setWeatherTemp(weather.current.temperature);
@@ -244,7 +263,8 @@ export const HomeScreen = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [expedition.activeTrek?.location, expedition.isActive, savedTreks]);
+
 
   React.useEffect(() => {
     fetchHomeData();
@@ -328,7 +348,7 @@ export const HomeScreen = () => {
                   style={styles.avatarImage} 
                 />
               ) : (
-                <View style={[styles.avatarImage, { backgroundColor: colors.surface, justifyContent: 'center', alignItems: 'center' }]}>
+                <View style={[styles.avatarImage, { backgroundColor: colors.surface }, styles.avatarFallback]}>
                   <Icon name="account" size={24} color={colors.muted} />
                 </View>
               )}
@@ -358,7 +378,7 @@ export const HomeScreen = () => {
               </View>
               <TouchableOpacity style={styles.continueExpeditionBtn} onPress={() => navigation.navigate('ExpeditionDashboard')}>
                 <Text style={styles.continueExpeditionBtnText}>Continue Trek</Text>
-                <Icon name="arrow-right" size={16} color="#000" style={{ marginLeft: 6 }} />
+                <Icon name="arrow-right" size={16} color="#000" style={styles.arrowRightIcon} />
               </TouchableOpacity>
             </View>
           </View>
@@ -390,16 +410,17 @@ export const HomeScreen = () => {
             scrollEventThrottle={16}
           >
             {isLoading ? (
-              <View style={[styles.featuredImage, { width: SCREEN_WIDTH - normalize(40), backgroundColor: colors.surface, borderRadius: normalize(16), justifyContent: 'flex-end', padding: normalize(16) }]}>
+              <View style={[styles.featuredImage, { width: SCREEN_WIDTH - normalize(40), backgroundColor: colors.surface, borderRadius: normalize(16) }, styles.featuredSkeleton]}>
                 <SkeletonItem style={{ width: normalize(100), height: normalize(26), backgroundColor: colors.outline, borderRadius: normalize(6), marginBottom: normalize(35) }} />
                 <View style={styles.featuredBottomRow}>
                   <View style={styles.featuredBottomLeft}>
-                    <SkeletonItem style={{ width: '70%', height: normalize(24), backgroundColor: colors.outline, borderRadius: normalize(4), marginBottom: normalize(8) }} />
-                    <SkeletonItem style={{ width: '50%', height: normalize(16), backgroundColor: colors.outline, borderRadius: normalize(4), marginBottom: normalize(8) }} />
+                    <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW70]} />
+                    <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW50]} />
                   </View>
                   <SkeletonItem style={{ width: normalize(54), height: normalize(54), borderRadius: normalize(27), backgroundColor: colors.outline, marginBottom: normalize(4) }} />
                 </View>
               </View>
+
             ) : upcomingTreks.map((item) => (
               <TouchableOpacity key={item.id} activeOpacity={0.95} onPress={() => navigation.navigate('TrekDetails', { trekId: item.id })}>
                 <ImageBackground
@@ -464,12 +485,12 @@ export const HomeScreen = () => {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.aiPicksScroll}>
             {isLoading ? (
               [1, 2, 3].map(key => (
-                <View key={key} style={[styles.aiPickCard, { backgroundColor: colors.surface, padding: normalize(12), justifyContent: 'flex-end', borderWidth: 1, borderColor: colors.outline }]}>
-                  <SkeletonItem style={{ width: '90%', height: normalize(16), backgroundColor: colors.outline, borderRadius: normalize(4), marginBottom: normalize(8) }} />
-                  <SkeletonItem style={{ width: '60%', height: normalize(12), backgroundColor: colors.outline, borderRadius: normalize(4), marginBottom: normalize(12) }} />
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <SkeletonItem style={{ width: '30%', height: normalize(14), backgroundColor: colors.outline, borderRadius: normalize(4) }} />
-                    <SkeletonItem style={{ width: '40%', height: normalize(14), backgroundColor: colors.outline, borderRadius: normalize(4) }} />
+                <View key={key} style={[styles.aiPickCard, { backgroundColor: colors.surface, borderColor: colors.outline }, styles.aiPickSkeleton]}>
+                  <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW90]} />
+                  <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW60]} />
+                  <View style={styles.rowBetween}>
+                    <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW30]} />
+                    <SkeletonItem style={[{ backgroundColor: colors.outline }, styles.skeletonW40]} />
                   </View>
                 </View>
               ))
@@ -512,13 +533,14 @@ export const HomeScreen = () => {
             {isLoading ? (
               [1, 2, 3].map(key => (
                 <View key={key} style={styles.trendingCard}>
-                  <SkeletonItem style={{ width: normalize(28), height: normalize(28), borderRadius: normalize(14), backgroundColor: colors.surface, opacity: 0.5 }} />
+                  <SkeletonItem style={[{ width: normalize(28), height: normalize(28), borderRadius: normalize(14), backgroundColor: colors.surface }, styles.skeletonHalfOpacity]} />
                   <View style={styles.trendingTextCol}>
-                    <SkeletonItem style={{ width: normalize(80), height: normalize(14), backgroundColor: colors.surface, borderRadius: normalize(4), marginBottom: normalize(6), opacity: 0.5 }} />
-                    <SkeletonItem style={{ width: normalize(50), height: normalize(12), backgroundColor: colors.surface, borderRadius: normalize(4), opacity: 0.5 }} />
+                    <SkeletonItem style={[{ width: normalize(80), height: normalize(14), backgroundColor: colors.surface, borderRadius: normalize(4), marginBottom: normalize(6) }, styles.skeletonHalfOpacity]} />
+                    <SkeletonItem style={[{ width: normalize(50), height: normalize(12), backgroundColor: colors.surface, borderRadius: normalize(4) }, styles.skeletonHalfOpacity]} />
                   </View>
                 </View>
               ))
+
             ) : trending.map((item) => (
               <TouchableOpacity key={item.id} style={styles.trendingCard} activeOpacity={0.9} onPress={() => navigation.navigate('TrekDetails', { trekId: item.id })}>
                 <Icon name={item.icon} size={28} color={item.color} />
@@ -1011,5 +1033,78 @@ const getStyles = (colors: ColorsType) => StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     marginTop: normalize(8),
+  },
+
+  // Helper styles for no-inline-styles rule
+  progressRingCenter: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressRingOverlay: {
+    position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressRingText: {
+    fontSize: normalizeFont(12),
+    fontWeight: '700',
+  },
+  avatarFallback: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  arrowRightIcon: {
+    marginLeft: 6,
+  },
+  featuredSkeleton: {
+    justifyContent: 'flex-end',
+    padding: normalize(16),
+  },
+  skeletonW70: {
+    width: '70%',
+    height: normalize(24),
+    borderRadius: normalize(4),
+    marginBottom: normalize(8),
+  },
+  skeletonW50: {
+    width: '50%',
+    height: normalize(16),
+    borderRadius: normalize(4),
+    marginBottom: normalize(8),
+  },
+  aiPickSkeleton: {
+    padding: normalize(12),
+    justifyContent: 'flex-end',
+    borderWidth: 1,
+  },
+
+  skeletonW90: {
+    width: '90%',
+    height: normalize(16),
+    borderRadius: normalize(4),
+    marginBottom: normalize(8),
+  },
+  skeletonW60: {
+    width: '60%',
+    height: normalize(12),
+    borderRadius: normalize(4),
+    marginBottom: normalize(12),
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  skeletonW30: {
+    width: '30%',
+    height: normalize(14),
+    borderRadius: normalize(4),
+  },
+  skeletonW40: {
+    width: '40%',
+    height: normalize(14),
+    borderRadius: normalize(4),
+  },
+  skeletonHalfOpacity: {
+    opacity: 0.5,
   },
 });
