@@ -11,15 +11,19 @@ export const SplashScreen = () => {
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   // Simple animation for the progress bar
-  const progress = new Animated.Value(0);
+  const progress = React.useRef(new Animated.Value(0)).current;
+
 
   useEffect(() => {
-    Animated.timing(progress, {
+    const animation = Animated.timing(progress, {
       toValue: 1,
       duration: 3000,
       useNativeDriver: false,
-    }).start();
-  }, []);
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [progress]);
+
 
   const progressWidth = progress.interpolate({
     inputRange: [0, 1],

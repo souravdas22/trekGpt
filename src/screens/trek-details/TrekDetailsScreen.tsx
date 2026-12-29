@@ -7,7 +7,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   TouchableOpacity,
   Dimensions,
   StatusBar,
@@ -16,7 +15,7 @@ import {
   Image,
   Modal,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+
 
 
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -142,27 +141,10 @@ export const TrekDetailsScreen = ({ navigation, route }: TrekDetailsScreenProps)
   const dispatch = useDispatch();
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [isExpeditionModalVisible, setIsExpeditionModalVisible] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(-1);
-
   const handleBeginExpedition = (planType: 'official' | 'custom') => {
-    setDownloadProgress(0);
-    const interval = setInterval(() => {
-      setDownloadProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            setIsExpeditionModalVisible(false);
-            setDownloadProgress(-1);
-            if (trek) {
-              dispatch(beginExpedition({ trek, planType }));
-              navigation.navigate('ExpeditionDashboard');
-            }
-          }, 500);
-          return 100;
-        }
-        return prev + 10;
-      });
-    }, 200);
+    dispatch(beginExpedition({ trek, planType }));
+    setIsExpeditionModalVisible(false);
+    navigation.navigate('ExpeditionDashboard');
   };
 
   const openGallery = () => {
@@ -226,6 +208,7 @@ export const TrekDetailsScreen = ({ navigation, route }: TrekDetailsScreenProps)
     inclusions: rawTrek.inclusions || [],
     essentials: rawTrek.essentials || [],
     itinerary: rawTrek.itinerary || [],
+    expeditionDetails: rawTrek.expeditionDetails || undefined,
     provider: rawTrek.provider || {
       name: 'Local Guides',
       rating: 4.5,
@@ -469,7 +452,7 @@ export const TrekDetailsScreen = ({ navigation, route }: TrekDetailsScreenProps)
             <View style={styles.tabContent}>
               <View style={styles.itineraryHeader}>
                  <Text style={styles.sectionTitle}>Trek Itinerary</Text>
-                 <TouchableOpacity onPress={() => navigation.navigate('Itinerary')} activeOpacity={0.8}>
+                 <TouchableOpacity onPress={() => navigation.navigate('Itinerary', { itinerary: trek.itinerary, trekName: trek.name })} activeOpacity={0.8}>
                    <Text style={styles.viewAllText}>View full itinerary</Text>
                  </TouchableOpacity>
               </View>
@@ -634,18 +617,6 @@ export const TrekDetailsScreen = ({ navigation, route }: TrekDetailsScreenProps)
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            {downloadProgress >= 0 ? (
-              <View style={styles.downloadingContainer}>
-                <Icon name="cloud-download-outline" size={48} color={colors.accent} />
-                <Text style={styles.modalTitle}>Downloading Offline Package...</Text>
-                <Text style={styles.modalSub}>Maps, routes, and emergency info</Text>
-                <View style={styles.modalProgressBarBg}>
-                  <View style={[styles.modalProgressBarFill, { width: `${downloadProgress}%` }]} />
-                </View>
-                <Text style={styles.modalProgressText}>{downloadProgress}% Complete</Text>
-              </View>
-            ) : (
-              <>
                 <Text style={styles.modalTitle}>Choose Your Plan</Text>
                 <Text style={styles.modalSub}>How would you like to execute this expedition?</Text>
                 
@@ -670,8 +641,6 @@ export const TrekDetailsScreen = ({ navigation, route }: TrekDetailsScreenProps)
                 <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setIsExpeditionModalVisible(false)}>
                   <Text style={styles.modalCloseBtnText}>Cancel</Text>
                 </TouchableOpacity>
-              </>
-            )}
           </View>
         </View>
       </Modal>

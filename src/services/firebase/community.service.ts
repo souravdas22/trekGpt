@@ -37,7 +37,7 @@ class CommunityService {
       const imageUrl = await uploadCommunityImage(postId, localImagePath);
       
       // Extract path from download URL to store it for deletion later
-      let imageStoragePath: string | undefined = undefined;
+      let imageStoragePath: string | undefined;
       const parts = imageUrl.split('?')[0].split('/o/');
       if (parts.length > 1) {
         imageStoragePath = decodeURIComponent(parts[1]);

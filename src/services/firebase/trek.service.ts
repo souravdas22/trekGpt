@@ -26,6 +26,11 @@ export interface TrekDocument {
   inclusions?: string[];
   essentials?: { icon: string; title: string; subtitle: string }[];
   itinerary?: { dayNumber: number; title: string; distanceStr: string; timeStr: string; imageUrl?: string }[];
+  expeditionDetails?: {
+    routeCoordinates: { latitude: number; longitude: number }[];
+    checkpoints: { id: string; coordIdx: number; title: string; day: string }[];
+    offlineMapUrl?: string;
+  };
   provider?: { name: string; rating: number; reviewCount: number; logoUrl?: string };
 }
 

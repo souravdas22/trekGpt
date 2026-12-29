@@ -6,8 +6,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
   StatusBar,
+
   Platform,
   Image,
   Animated,
@@ -17,7 +17,6 @@ import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
 import { normalize, normalizeFont } from '@theme/normalize';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface ItineraryItem {
   id: string;
@@ -196,7 +195,7 @@ export const ItineraryScreen = ({ navigation, route }: ItineraryScreenProps) => 
   const trekName = route?.params?.trekName;
 
   const itineraryData = useMemo(() => {
-    if (passedItinerary && Array.isArray(passedItinerary) && passedItinerary.length > 0) {
+    if (passedItinerary && Array.isArray(passedItinerary)) {
       const data: Record<string, ItineraryItem[]> = {};
       passedItinerary.forEach((wp: any) => {
         const dayKey = `Day ${wp.dayNumber}`;

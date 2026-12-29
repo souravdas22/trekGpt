@@ -8,11 +8,11 @@ import {
   TouchableOpacity,
   Platform,
   StatusBar,
-  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
+
 import { normalize, normalizeFont } from '@theme/normalize';
 
 interface Participant {
@@ -36,14 +36,12 @@ const PARTICIPANTS: Participant[] = [
 ];
 
 const MY_RANK = 4;
-const MY_NAME = 'You';
 
 interface HikeProgressScreenProps {
   navigation?: any;
 }
 
-const RankBadge = ({ rank, styles, colors }: { rank: number, styles: any, colors: ColorsType }) => {
-
+const RankBadge = ({ rank, styles }: { rank: number; styles: any }) => {
   if (rank === 1) return <Icon name="trophy" size={16} color="#F59E0B" />;
   if (rank === 2) return <Icon name="trophy" size={16} color="#94A3B8" />;
   if (rank === 3) return <Icon name="trophy" size={16} color="#CD7C3F" />;
@@ -57,15 +55,17 @@ const RankBadge = ({ rank, styles, colors }: { rank: number, styles: any, colors
 export const HikeProgressScreen = ({ navigation }: HikeProgressScreenProps) => {
   const colors = useAppTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
-  const [activeFilter, setActiveFilter] = useState<'All' | 'Friends'>('All');
+  const [_activeFilter, _setActiveFilter] = useState<'All' | 'Friends'>('All');
+
 
   const renderItem = ({ item }: { item: Participant }) => {
     const isMe = item.rank === MY_RANK;
     return (
       <View style={[styles.row, isMe && styles.rowHighlighted]}>
         <View style={styles.rankCol}>
-          <RankBadge rank={item.rank} styles={styles} colors={colors} />
+          <RankBadge rank={item.rank} styles={styles} />
         </View>
+
 
         <View style={styles.avatarWrap}>
           <Icon

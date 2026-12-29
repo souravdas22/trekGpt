@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function admin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    function privateCollection(name) {
+      return name in ['user_plans', 'saved_treks', 'itineraries', 'packing_lists', 'ai_chats'];
+    }
+    function communityCollection(name) {
+      return name in ['community_posts', 'comments', 'likes'];
+    }
+    match /users/{uid} {
+      allow read, write: if owns(uid) || admin();
+    }
+    match /{name}/{id} {
+      allow read: if name in ['treks', 'categories', 'themes', 'achievements', 'events', 'stories', 'journeys', 'circles'];
+      allow write: if name in ['treks', 'categories', 'themes', 'achievements', 'events', 'stories', 'journeys', 'circles'] && admin();
+      allow read: if communityCollection(name) || (privateCollection(name) && owns(resource.data.userId));
+      allow create: if (privateCollection(name) || communityCollection(name)) && owns(request.resource.data.userId);
+      allow update: if (privateCollection(name) || communityCollection(name))
+        && owns(resource.data.userId) && owns(request.resource.data.userId);
+      allow delete: if (privateCollection(name) || communityCollection(name)) && owns(resource.data.userId);
+      allow delete: if communityCollection(name) && admin();
+    }
+    match /treks/{trekId}/reviews/{reviewId} {
+      allow read: if true;
+      allow create: if owns(request.resource.data.userId);
+      allow update: if owns(resource.data.userId) && owns(request.resource.data.userId);
+      allow delete: if owns(resource.data.userId) || admin();
+    }
+  }
+}

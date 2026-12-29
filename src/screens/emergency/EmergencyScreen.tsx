@@ -45,17 +45,13 @@ export const EmergencyScreen = () => {
         <View style={styles.sosContainer}>
           <View style={styles.rippleOuter}>
             <View style={styles.rippleInner}>
-              <TouchableOpacity
-                style={styles.sosButton}
-                activeOpacity={0.9}
-                onLongPress={() => console.log('Emergency Alert Triggered')}
-              >
+              <View style={styles.sosButton}>
                 <Text style={styles.sosText}>SOS</Text>
-              </TouchableOpacity>
+              </View>
             </View>
           </View>
           <Text style={styles.instructionText}>
-            Tap and hold to send{'\n'}emergency alert
+            Automatic SOS alerts are unavailable.
           </Text>
         </View>
 

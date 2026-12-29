@@ -6,8 +6,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
   StatusBar,
+
   Platform,
   Modal,
   TextInput,
@@ -22,7 +22,6 @@ import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
 import { normalize, normalizeFont } from '@theme/normalize';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface GearItem {
   id: string;

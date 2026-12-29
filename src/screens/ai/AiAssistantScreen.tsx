@@ -57,7 +57,8 @@ export const AiAssistantScreen = ({ navigation }: any) => {
   const scrollViewRef = useRef<ScrollView>(null);
 
   const { messages, isTyping, isFetchingHistory, sendMessage, appendCustomMessage, clearChat } = useAiChat();
-  const { getTrekRecommendation, generateAndSaveItinerary, generateAndSavePackingList, isLoading: isGeminiLoading } = useGemini();
+  const { getTrekRecommendation, generateAndSavePackingList, isLoading: isGeminiLoading } = useGemini();
+
 
   useEffect(() => {
     // Scroll to bottom whenever messages change or typing status changes

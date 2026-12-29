@@ -41,9 +41,9 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const lowStartPx = useRef(0);
   const highStartPx = useRef(0);
 
-  const valueToPx = (val: number, width: number) => {
+  const valueToPx = React.useCallback((val: number, width: number) => {
     return ((val - min) / (max - min)) * width;
-  };
+  }, [min, max]);
 
   const pxToValue = (px: number, width: number) => {
     const rawVal = (px / width) * (max - min) + min;
@@ -56,7 +56,8 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
       lowAnim.setValue(valueToPx(lowValue.current, trackWidth));
       highAnim.setValue(valueToPx(highValue.current, trackWidth));
     }
-  }, [trackWidth, min, max, step]);
+  }, [trackWidth, min, max, step, highAnim, lowAnim, valueToPx]);
+
 
   const updateLow = (newPx: number) => {
     const maxPx = valueToPx(highValue.current, trackWidth) - THUMB_RADIUS;

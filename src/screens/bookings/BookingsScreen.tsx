@@ -9,14 +9,13 @@ import {
   StatusBar,
   Platform,
   Image,
-  Dimensions,
 } from 'react-native';
+
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
 import { normalize, normalizeFont } from '@theme/normalize';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 type BookingStatus = 'Upcoming' | 'Completed' | 'Cancelled';
 

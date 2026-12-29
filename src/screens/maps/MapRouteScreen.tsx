@@ -11,7 +11,8 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import MapView, { Marker, Polyline, UrlTile, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+
 import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
 import { normalize, normalizeFont } from '@theme/normalize';
@@ -84,10 +85,12 @@ const DEFAULT_CHECKPOINTS = [
 ];
 
 export const MapRouteScreen = ({ navigation, route }: MapRouteScreenProps) => {
+  const { trekRoute = SANDAKPHU_ROUTE, trekkers = DEFAULT_TREKKERS, checkpoints = DEFAULT_CHECKPOINTS, initialRegion = DEFAULT_REGION } = route?.params || {};
+
+  console.log('MapRouteScreen params ->', JSON.stringify(route?.params, null, 2));
+
   const colors = useAppTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
-  const { trekRoute = SANDAKPHU_ROUTE, trekkers = DEFAULT_TREKKERS, checkpoints = DEFAULT_CHECKPOINTS, initialRegion = null } = route?.params || {};
-
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   const days: string[] = useMemo(() => ['All', ...Array.from(new Set<string>(checkpoints.map((cp: any) => cp.day as string)))], [checkpoints]);
@@ -100,10 +103,13 @@ export const MapRouteScreen = ({ navigation, route }: MapRouteScreenProps) => {
 
   const filteredRoute = useMemo(() => {
     if (selectedDay === 'All') return trekRoute;
+    if (!trekRoute || !checkpoints) return trekRoute;
+
     const startIdx = checkpoints.find((c: any) => c.day === selectedDay)?.coordIdx || 0;
     
     // find the first checkpoint of the NEXT day
-    const selectedDayNum = parseInt(selectedDay.replace('Day ', ''));
+    const match = selectedDay.match(/\d+/);
+    const selectedDayNum = match ? parseInt(match[0], 10) : 1;
     const nextDayStr = `Day ${selectedDayNum + 1}`;
     const nextDayCp = checkpoints.find((c: any) => c.day === nextDayStr);
     
@@ -113,7 +119,10 @@ export const MapRouteScreen = ({ navigation, route }: MapRouteScreenProps) => {
 
   const filteredCheckpoints = useMemo(() => {
     if (selectedDay === 'All') return checkpoints;
-    const selectedDayNum = parseInt(selectedDay.replace('Day ', ''));
+    if (!checkpoints) return [];
+
+    const match = selectedDay.match(/\d+/);
+    const selectedDayNum = match ? parseInt(match[0], 10) : 1;
     const nextDayStr = `Day ${selectedDayNum + 1}`;
     const dayCps = checkpoints.filter((c: any) => c.day === selectedDay);
     const nextDayCp = checkpoints.find((c: any) => c.day === nextDayStr);
@@ -124,6 +133,7 @@ export const MapRouteScreen = ({ navigation, route }: MapRouteScreenProps) => {
 
   const routeDistance = useMemo(() => {
     let dist = 0;
+    if (!filteredRoute || filteredRoute.length < 2) return dist.toFixed(1);
     for (let i = 0; i < filteredRoute.length - 1; i++) {
       const lat1 = filteredRoute[i].latitude;
       const lon1 = filteredRoute[i].longitude;

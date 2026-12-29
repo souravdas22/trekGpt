@@ -3,8 +3,8 @@ import {
   addDocument, 
   updateDocument, 
   getDocument,
-  getCollection
 } from './firestore.service';
+
 import { FirebaseFirestoreTypes, getFirestore, collection, query, where, getDocs } from '@react-native-firebase/firestore';
 import { ChatMessage } from '../../hooks/useAiChat';
 

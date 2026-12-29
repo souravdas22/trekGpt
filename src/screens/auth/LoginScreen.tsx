@@ -6,8 +6,8 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
-  Alert,
   TouchableOpacity,
+
   Dimensions,
   KeyboardAvoidingView,
   Platform,
@@ -96,12 +96,16 @@ export const LoginScreen = () => {
       setGoogleLoading(true);
       const credential = await signInWithGoogle();
       
-      // Save user profile to Firestore
-      await saveUserProfile(credential.user.uid, {
-        email: credential.user.email || '',
-        name: credential.user.displayName,
-        photoUrl: credential.user.photoURL,
-      });
+      // Save user profile to Firestore (non-blocking for auth)
+      try {
+        await saveUserProfile(credential.user.uid, {
+          email: credential.user.email || '',
+          name: credential.user.displayName,
+          photoUrl: credential.user.photoURL,
+        });
+      } catch (profileError) {
+        console.warn('Could not sync user profile to Firestore:', profileError);
+      }
 
       const idToken = await getIdToken(credential.user as any);
       dispatch(setToken(idToken));

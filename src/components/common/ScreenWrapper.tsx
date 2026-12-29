@@ -3,7 +3,6 @@ import React from 'react';
 import { SafeAreaView, StyleSheet, ViewStyle } from 'react-native';
 import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
-import { normalize, normalizeFont } from '@theme/normalize';
 
 interface Props {
   children: React.ReactNode;

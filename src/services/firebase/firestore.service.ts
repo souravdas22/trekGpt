@@ -28,11 +28,16 @@ export const addDocument = async <T extends FirebaseFirestoreTypes.DocumentData>
 export const createDocument = async <T extends FirebaseFirestoreTypes.DocumentData>(
   collection: string,
   docId: string,
-  data: T
+  data: T,
+  options?: { merge?: boolean }
 ): Promise<void> => {
   try {
     const documentRef = doc(getFirestore(), collection, docId);
-    await setDoc(documentRef, data as any);
+    if (options) {
+      await setDoc(documentRef, data as any, options);
+    } else {
+      await setDoc(documentRef, data as any);
+    }
   } catch (error) {
     console.log(`Error creating document in ${collection}:`, error);
     throw error;

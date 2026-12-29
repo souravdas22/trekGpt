@@ -14,14 +14,16 @@ export const saveUserProfile = async (
   data: Partial<UserProfile>
 ): Promise<void> => {
   try {
-    const existingProfile = await getUserProfile(uid);
-    if (!existingProfile) {
-      await createDocument(COLLECTIONS.USERS, uid, {
+    await createDocument(
+      COLLECTIONS.USERS,
+      uid,
+      {
         ...data,
         id: uid,
-        createdAt: Date.now(),
-      });
-    }
+        updatedAt: Date.now(),
+      },
+      { merge: true }
+    );
   } catch (error) {
     console.log('Error saving user profile:', error);
     throw error;

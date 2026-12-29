@@ -18,9 +18,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import ImageView from 'react-native-image-viewing';
 import { useAppTheme } from '@hooks/useAppTheme';
 import { ColorsType } from '@theme/colors';
-import { useDispatch } from 'react-redux';
-import { logout } from '@store/slices/authSlice';
 import { normalize, normalizeFont } from '@theme/normalize';
+
 import { getFirestore, collection, getDocs, doc, getDoc, setDoc } from '@react-native-firebase/firestore';
 import { getAuth } from '@react-native-firebase/auth';
 import { launchImageLibrary } from 'react-native-image-picker';
@@ -53,7 +52,6 @@ export const ProfileScreen = ({ navigation }: ProfileScreenProps) => {
   const colors = useAppTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
-  const dispatch = useDispatch();
   const [achievements, setAchievements] = React.useState<any[]>([]);
   const [isLoadingAchievements, setIsLoadingAchievements] = React.useState(true);
 
@@ -175,9 +173,6 @@ export const ProfileScreen = ({ navigation }: ProfileScreenProps) => {
     fetchAchievements();
   }, []);
 
-  const handleLogout = () => {
-    dispatch(logout());
-  };
 
   return (
     <View style={styles.container}>

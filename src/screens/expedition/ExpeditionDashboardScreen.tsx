@@ -150,7 +150,16 @@ export const ExpeditionDashboardScreen = () => {
         <Text style={styles.sectionTitle}>Trekking Tools</Text>
         <View style={styles.toolsGrid}>
           
-          <TouchableOpacity style={styles.toolCard} onPress={() => navigation.navigate('MapRoute')}>
+          <TouchableOpacity style={styles.toolCard} onPress={() => navigation.navigate('MapRoute', {
+            trekRoute: activeTrek.expeditionDetails?.routeCoordinates,
+            checkpoints: activeTrek.expeditionDetails?.checkpoints,
+            initialRegion: activeTrek.expeditionDetails?.routeCoordinates && activeTrek.expeditionDetails.routeCoordinates.length > 0 ? {
+              latitude: activeTrek.expeditionDetails.routeCoordinates[0].latitude,
+              longitude: activeTrek.expeditionDetails.routeCoordinates[0].longitude,
+              latitudeDelta: 0.25,
+              longitudeDelta: 0.25,
+            } : undefined
+          })}>
             <View style={[styles.toolIconBg, { backgroundColor: 'rgba(56,189,248,0.1)' }]}>
               <Icon name="map-legend" size={28} color="#38BDF8" />
             </View>

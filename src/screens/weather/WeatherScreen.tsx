@@ -5,11 +5,10 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
   StatusBar,
+
   Platform,
   TextInput,
-  ActivityIndicator,
   Keyboard,
   Animated,
 } from 'react-native';
@@ -20,7 +19,7 @@ import { normalize, normalizeFont } from '@theme/normalize';
 import { weatherService } from '../../services/weather/weather.service';
 import { mapService } from '../../services/maps/map.service';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
 
 const getWeatherIconName = (code: string) => {
   switch (code) {
@@ -97,27 +96,29 @@ export const WeatherScreen = ({ navigation }: any) => {
       const data = await weatherService.getWeatherForLocation(lat, lon);
       setWeatherData(data);
       setLocationName(name);
-    } catch (err: any) {
+    } catch {
       setErrorMsg('Failed to fetch weather');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const loadCurrentLocationWeather = async () => {
+  const loadCurrentLocationWeather = React.useCallback(async () => {
     try {
       setIsLoading(true);
       const loc = await mapService.getCurrentLocation();
       await fetchWeather(loc.latitude, loc.longitude, 'Current Location');
-    } catch (e) {
+    } catch {
       // Fallback
       await fetchWeather(22.5726, 88.3639, 'Kolkata');
     }
-  };
+  }, []);
+
 
   useEffect(() => {
     loadCurrentLocationWeather();
-  }, []);
+  }, [loadCurrentLocationWeather]);
+
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;

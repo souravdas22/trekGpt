@@ -1,5 +1,6 @@
 import env from '@config/env';
-import { WeatherData, HourlyForecast, DailyForecast, WeatherAlert } from './types';
+import { WeatherData, HourlyForecast, DailyForecast } from './types';
+
 
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
